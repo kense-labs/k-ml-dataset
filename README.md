@@ -1,9 +1,22 @@
 # k-ml-dataset
 
-**规划中 · Planned** · K1681 · P1 · [MIT](LICENSE)
+K1681 · 样本集划分 · **实验性实现** · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
-K 语言的样本集划分库，属于「科学计算与智能 / 传统机器学习」。当前提供设计和验收计划，尚无可导入实现或已通过的测试。
+1–4096 个行索引，训练、验证、测试为排列中的连续三段。种子 0 固定顺序，正种子使用 Park–Miller 与拒绝采样 Fisher–Yates。中心化只读取训练段，推理复用中心值。按行隔离，不识别重复实体、时间相关或分组泄露。
 
-[独立设计](DESIGN.md) · [接口规划](API.md) · [验收用例](ACCEPTANCE.md) · [同领域清单](https://github.com/kense-labs/kense/tree/main/ecosystem/tracks/ml.md) · [生态主仓库](https://github.com/kense-labs/kense/tree/main/ecosystem)
+## 使用与验证
 
-This is a proposed K library. No runtime or release is available yet.
+在消费项目运行 `k add kense-labs/k-ml-dataset` 和 `k lock`，然后在源码中使用 `import ml_dataset;`。
+
+[实现](ml_dataset.k) · [端到端示例](tests/e2e.k) · [验证记录与反例](verification/README.md)
+
+~~~sh
+k install --locked --offline
+k test --locked --offline
+k verify
+k build --locked --offline
+~~~
+
+样本量、训练数、验证数各 0–5，种子 0–2。以集合位图、固定顺序、训练常数及留出哨兵判定完整分区和拟合隔离，失败保留旧计数。端到端另将留出数据替换为 NaN 检查推理一致性。
+
+[设计](DESIGN.md)、[接口草案](API.md)和[验收规划](ACCEPTANCE.md)保留立项时的约定。已验证边界以当前证据为准。
